@@ -1,0 +1,103 @@
+Pump Power independent deployment — executed verification (2026-12-28)
+Environment: Linux, Node v24.22.1. Dependencies resolved from the artifact's
+installed public packages for the extracted-ZIP run (npm install on the
+developer machine fetches the same public versions from independent/package.json).
+
+1) Full test suite from the extracted source ZIP:
+   $ cd pump-power-source/independent && node tests/run-all.ts
+   PASS native-sync: idempotency key stable format
+   PASS native-sync: enqueue dedupes by key
+   PASS native-sync: backoff caps at 5 minutes
+   PASS native-sync: version conflict detection
+   PASS native-sync: replay stops at retryable failure, order preserved
+   QA harness: 822/822 checks passed, 0 failed.
+     registry: 303 checks (60 modules, 240 unique tools, 240 workflow defs)
+     money: 8 checks (integer paise/millilitre decimal rounding)
+     auth-rbac: 10 checks (provisioning lock, login, Cashier RBAC denials)
+     module-crud: 234 checks (create/duplicate-prevent/edit/read per module)
+     workflows-240: 240 checks (every dedicated workflow executed)
+     workflow-exactness: 6 checks (payroll net, credit restriction, stock
+       recon variance, GST split, PO amount, reorder point)
+     office-exports: 5 checks (XLSX/DOCX/PPTX OOXML signatures, PDF %PDF, CSV)
+     data-integrity: 3 checks (1000-record bulk import, no duplicates,
+       cursor pagination complete)
+     http-e2e: 11 checks (health + NOT CONNECTED, register, login, payroll
+       workflow over HTTP, xlsx/docx/pptx/pdf/csv export downloads,
+       unauthenticated export refused)
+     persistence-backup: 2 checks (restart persistence, restore to fresh DB)
+   ALL TESTS PASSED: 822/822 QA checks + native-sync checks.
+
+2) Extracted ZIP backend start + real requests:
+   GET /api/health -> ok, ANANT FUEL CENTRE, 232702, GVR SIDSMU2T11C2M00,
+   Orpak 7.56.6.3.1001292, integrations NOT CONNECTED, 60 modules/240 tools
+   POST /api/actions/registerAccount (setup token) -> 200 Owner + recovery code
+   POST /api/actions/loginAccount -> ok, role Owner
+   POST /api/workflows/stockrecon -> variance -20 L computed and saved
+
+3) Typecheck: tsc --noEmit clean for client+server+shared+tests.
+   Frontend bundle compiles; zero @hatch/space-sdk references in
+   independent/ source and bundle (grep-verified).
+
+Not verified here (external): Vite production build and npm install on
+Windows (documented PowerShell flow), native package compilation/signing
+(no platform toolchains in this environment; CI pipeline provided),
+live Orpak/Razorpay/Tally/ATG (vendor access required, NOT CONNECTED).
+
+4) BUG-01..BUG-05 defect-fix verification (2026-12-28)
+   Regression suite: tests/regression-bugs.ts — 58/58 checks passed.
+   - BUG-01: offline save queued; sync while backend unreachable sent 0,
+     entry remained queued (twice); server rejection kept entry; reconnect
+     sync sent exactly 1 with idempotency key; second sync sent 0.
+   - BUG-02: no-token/wrong-token offline getState = authRequired, 0
+     records, no role; valid token reads own encrypted cache; account
+     switch, branch mismatch, server mismatch, logout (offline) and expired
+     session all return no cached records; legacy unscoped plaintext
+     cache/queue purged; no plaintext record titles in storage. (Logout
+     queue handling superseded by section 5 below: pending transactions
+     are now preserved sealed, never deleted and never exposed.)
+   - BUG-03: dataset sales 900 / expenses 200 / payroll 500 / bank 1000 ->
+     Fuel sales value 900. Prior summaries + cancelled excluded; reversed
+     sale nets to zero.
+   - BUG-04: reversed 950 + reversal -950 -> outstanding 0, ageing 0,
+     new 100 within 1000 limit Approved; genuine 950 outstanding still
+     restricts; settlement -950 clears; collecting against 0 rejected.
+   - BUG-05 + full developer flow in a clean copy: npm install (230
+     packages, package-lock.json generated and included), npm test
+     (822/822 QA + 58/58 regression + native-sync), npm run typecheck
+     (clean), npm run build (client + server), npm start
+     (node server/dist/server/src/index.js) -> GET /api/health ok,
+     frontend HTTP 200, integrations NOT CONNECTED.
+   - 170 generic workflows: 31 moved to dedicated engines, remaining 139
+     shared register/aggregate module-scoped + reversal-aware; all 240
+     workflows execute with finite business results; KPI/P&L/cash/supplier/
+     party/GST/valuation/daily-litres values verified exactly.
+
+5) Offline transaction-integrity defect fixes (2026-12-28, after 880 checks)
+   Full suite repeated: node tests/run-all.ts ->
+   ALL TESTS PASSED: 822/822 QA checks + 103/103 regression checks +
+   native-sync checks. Typecheck tsc --noEmit clean (client+server+shared+
+   tests). 45 new regression checks in tests/regression-bugs.ts:
+   - Defect 1 (logout deleted unsynced transactions): offline and online
+     logout with pending entries preserve them encrypted; after logout the
+     count is hidden and sync without login sends nothing; a different
+     account sees/syncs none of them; the same account logging in again
+     recovers and syncs each exactly once; repeated sync sends no duplicate.
+   - Defect 2 (sync accepted invalid HTTP 200): HTML, empty, invalid-JSON,
+     array, wrong-shape, ok:false, error-with-200, locally-queued and
+     id-zero acknowledgements all keep the entry queued (sent 0, remaining
+     1, server received nothing); a valid schema acknowledgement then syncs
+     it once. An online save answered with HTML 200 is queued, not reported
+     saved. deleteRecord/reverseRecord/saveSetting/bulkImport each require
+     their own schema-verified acknowledgement and sync in order.
+   - Defect 3 (3 concurrent offline saves -> 1 queued): three concurrent
+     saves all queue (encrypted, FIFO); concurrent sync while offline loses
+     nothing; concurrent sync after reconnect sends each exactly once in
+     order; repeated sync sends nothing. Storage layer: 10 concurrent
+     appends preserved; concurrent remove/mark/append loses and resurrects
+     nothing; concurrent removals clear exactly their entries.
+   - Restart/expiry/reconnect: two pending entries survive a fresh-module
+     restart from device storage; offline sync after restart loses nothing;
+     session expiration with pending entries exposes no records, role or
+     count and cannot sync; re-login recovers both and concurrent +
+     repeated sync sends each exactly once.
+   No UI redesign. Orpak/Razorpay/Tally/ATG remain NOT CONNECTED.

@@ -1,0 +1,19 @@
+Native branch only — apply to client/src/api.ts in the native checkout so
+the reused client talks to the hosted Pump Power backend over HTTPS with
+the user's session token, instead of the Space-relative ./actions path.
+The frozen web app is NOT patched.
+
+--- a/client/src/api.ts
++++ b/client/src/api.ts
+@@
+ import type { Actions } from "../../server/src/actions";
+ import { createActionClient } from "@hatch/space-sdk/client";
+ 
+-export const api = createActionClient<typeof Actions>();
++// Native: absolute HTTPS endpoint + bearer session token from the
++// app-private store (set at login). Web keeps the relative endpoint.
++const nativeCfg = (globalThis as { __PP_NATIVE_CONFIG__?: { serverUrl: string } })
++  .__PP_NATIVE_CONFIG__;
++export const api = createActionClient<typeof Actions>(
++  nativeCfg?.serverUrl ? { endpoint: `${nativeCfg.serverUrl}/actions` } : undefined,
++);
