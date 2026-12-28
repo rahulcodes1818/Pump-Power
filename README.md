@@ -1,5 +1,26 @@
-# Pump Power — independent + native build
+# Pump Power
 
-Private build repository: independent web/backend (independent/) and Tauri 2 native apps (native/).
-Native packages are built by .github/workflows/build-native.yml (Actions > Build Pump Power native apps > Run workflow).
-Integrations (Orpak/Razorpay/Tally/ATG) remain NOT CONNECTED until vendor authorization.
+Enterprise petrol pump management system — 60 modules, 240 tools.
+
+## Screenshots
+Dashboard, Live Forecourt, Modules and Reports screens are inside the app.
+
+## Tech Stack
+- TypeScript, React, Vite
+- Node.js, Express, SQLite, Drizzle ORM
+- Tauri (Windows, macOS, Android, iOS)
+- Tailwind CSS
+
+## Features
+- Fuel sales, tank stock, dispenser and nozzle management
+- Credit customers, billing, GST reports, shift closing
+- Roles, permissions, audit log, notifications
+- Offline queue, backup, import/export (Excel, PDF, Word, PowerPoint)
+- Hindi / English, INR and litres
+
+## Installers
+Windows EXE/MSI, macOS DMG, Android APK/AAB built with GitHub Actions.
+iOS pending Apple Developer signing.
+
+## Note
+Orpak, ATG, Razorpay and Tally integrations require client vendor credentials and are not connected yet.
