@@ -1,0 +1,306 @@
+Pump Power build execution log
+Date: 2026-12-28T12:08:22+00:00
+Host: Linux 7.0.0-58-generic x86_64
+Node: v24.22.1  npm: 10.9.4
+
+=== cd independent && npm ci ===
+npm warn deprecated recharts@2.15.3: 1.x and 2.x branches are no longer active. Bump to Recharts v3 to receive latest features and bugfixes. See https://github.com/recharts/recharts/wiki/3.0-migration-guide
+
+added 233 packages in 7s
+
+52 packages are looking for funding
+  run `npm fund` for details
+
+=== npm test ===
+
+> pump-power-independent@1.0.0 test
+> node tests/run-all.ts
+
+PASS native-sync: idempotency key stable format
+PASS native-sync: enqueue dedupes by key
+PASS native-sync: backoff caps at 5 minutes
+PASS native-sync: version conflict detection
+PASS native-sync: replay stops at retryable failure, order preserved
+PASS regression: legacy unscoped plaintext cache/queue purged on load
+PASS regression: sha256 known vector
+PASS regression: BUG-01 setup: owner login
+PASS regression: BUG-01 setup: owner state cached online
+PASS regression: BUG-02: cached records encrypted at rest (no plaintext title)
+PASS regression: BUG-01: offline save reported queued, not server-saved
+PASS regression: BUG-01: entry present in offline queue
+PASS regression: BUG-01: sync while backend unreachable sends 0, keeps 1 queued
+PASS regression: BUG-01: transaction still queued after failed sync (not lost)
+PASS regression: BUG-01: repeated failed sync still keeps entry
+PASS regression: BUG-01: server rejection keeps entry queued
+PASS regression: BUG-01: sync after reconnect sends exactly 1, queue empty
+PASS regression: BUG-01: server received the offline transaction with idempotency key
+PASS regression: BUG-01: second sync sends nothing (no duplicate)
+PASS regression: BUG-02: offline getState without token returns no records/role
+PASS regression: BUG-02: offline getState with wrong token returns no records/role
+PASS regression: BUG-02: valid owner token still gets its own cached state offline
+PASS regression: BUG-02: offline write without valid session is refused, not queued
+PASS regression: BUG-02: after account switch, previous Owner cache inaccessible
+PASS regression: BUG-02: cashier sees only cashier cached state
+PASS regression: BUG-02: cashier queue count does not include owner entries
+PASS regression: BUG-02: branch mismatch returns no cached records
+PASS regression: BUG-02: server mismatch returns no cached records
+PASS regression: BUG-02 setup: cashier offline entry queued
+PASS regression: BUG-02: after logout, cached state inaccessible offline
+PASS regression: OFFLINE-1: after logout, pending queue is not exposed (count hidden)
+PASS regression: OFFLINE-1: after logout, sync without login sends nothing
+PASS regression: OFFLINE-1: unsynced transaction preserved encrypted across logout
+PASS regression: BUG-02: after logout, no plaintext records remain in storage
+PASS regression: BUG-02: expired session returns no cached records/role
+PASS regression: BUG-02: expired cache stays purged
+PASS regression: OFFLINE-1: different account cannot see preserved queue
+PASS regression: OFFLINE-1: different account sync sends none of the preserved entries
+PASS regression: OFFLINE-1: same account re-login recovers preserved queue
+PASS regression: OFFLINE-1: recovered transaction syncs exactly once after re-login
+PASS regression: OFFLINE-1: repeated sync after recovery sends no duplicate
+PASS regression: OFFLINE-1: online logout preserves pending entry, exposes nothing
+PASS regression: OFFLINE-1: owner re-login recovers entry preserved across online logout
+PASS regression: OFFLINE-1: entry preserved across online logout syncs once
+PASS regression: OFFLINE-3: three concurrent offline saves all reported queued
+PASS regression: OFFLINE-3: three concurrent offline saves all queued (not one)
+PASS regression: OFFLINE-3: concurrent entries encrypted at rest
+PASS regression: OFFLINE-3: concurrent sync while offline sends nothing, loses nothing
+PASS regression: OFFLINE-3: concurrent sync after reconnect sends each entry once
+PASS regression: OFFLINE-3: queue empty after reconnect sync, order preserved
+PASS regression: OFFLINE-3: repeated sync sends no duplicates
+PASS regression: OFFLINE-3 setup: valid offline session for storage race test
+PASS regression: OFFLINE-3: ten concurrent queue appends all preserved
+PASS regression: OFFLINE-3: concurrent remove/mark/append loses and resurrects nothing
+PASS regression: OFFLINE-3: concurrent removals clear exactly the race entries
+PASS regression: OFFLINE-2 setup: entry queued for acknowledgement tests
+PASS regression: OFFLINE-2: HTTP 200 html is not an acknowledgement, entry stays queued
+PASS regression: OFFLINE-2: HTTP 200 empty is not an acknowledgement, entry stays queued
+PASS regression: OFFLINE-2: HTTP 200 invalid-json is not an acknowledgement, entry stays queued
+PASS regression: OFFLINE-2: HTTP 200 array is not an acknowledgement, entry stays queued
+PASS regression: OFFLINE-2: HTTP 200 wrong-shape is not an acknowledgement, entry stays queued
+PASS regression: OFFLINE-2: HTTP 200 ok-false is not an acknowledgement, entry stays queued
+PASS regression: OFFLINE-2: HTTP 200 error-200 is not an acknowledgement, entry stays queued
+PASS regression: OFFLINE-2: HTTP 200 queued-ack is not an acknowledgement, entry stays queued
+PASS regression: OFFLINE-2: HTTP 200 id-zero is not an acknowledgement, entry stays queued
+PASS regression: OFFLINE-2: valid schema acknowledgement finally syncs the entry once
+PASS regression: OFFLINE-2: online save with HTML 200 is queued, not reported saved
+PASS regression: OFFLINE-2: uncertain-ack entry syncs once with a valid acknowledgement
+PASS regression: OFFLINE-2 setup: delete/reverse/setting/bulk entries queued
+PASS regression: OFFLINE-2: wrong-shape ack keeps all four action types queued
+PASS regression: OFFLINE-2: valid acks sync delete/reverse/setting/bulk in order
+PASS regression: OFFLINE restart setup: two pending entries before restart
+PASS regression: OFFLINE restart: pending entries survive restart in storage
+PASS regression: OFFLINE restart: sync while still offline after restart loses nothing
+PASS regression: OFFLINE expiry: expired session exposes no cached records/role
+PASS regression: OFFLINE expiry: expired session exposes no pending count
+PASS regression: OFFLINE expiry: expired session cannot sync pending entries
+PASS regression: OFFLINE expiry: pending entries preserved across expiration + re-login
+PASS regression: OFFLINE reconnect: multiple pending entries sync once, repeats send nothing
+PASS regression: BUG-03: fuel sales = ₹900 (not ₹2,600)
+PASS regression: BUG-03: expenses aggregate = ₹200 only
+PASS regression: BUG-03: sales report aggregate = ₹900 only
+PASS regression: BUG-03: prior summary + cancelled records never double-count
+PASS regression: BUG-03: reversed sale nets to zero
+PASS regression: BUG-04: outstanding ₹0 after reversal
+PASS regression: BUG-04: new ₹100 request approved within ₹1,000 limit
+PASS regression: BUG-04: total outstanding workflow = ₹0
+PASS regression: BUG-04: ageing total = ₹0 after reversal
+PASS regression: BUG-04: genuine outstanding still restricts over-limit
+PASS regression: BUG-04: settlement records -₹950 and clears outstanding
+PASS regression: BUG-04: collecting against ₹0 outstanding is rejected
+PASS regression: generic: litres by product totals sales litres only
+PASS regression: generic: KPI sales/expenses/outstanding each from own module
+PASS regression: generic: cash balance = received - paid
+PASS regression: generic: supplier outstanding = invoices - payments
+PASS regression: generic: party statement balance from credit slips
+PASS regression: generic: GST report sums GST component, not invoice total
+PASS regression: generic: shop valuation = price x quantity
+PASS regression: generic: daily litres from sales only
+PASS regression: generic: P&L revenue/costs from correct modules
+PASS regression: generic: cash payment records negative ledger entry
+PASS regression: generic: supplier payment records negative ledger entry
+PASS regression: generic: petty voucher records negative ledger entry
+PASS regression: generic: register rejects blank name
+PASS regression: generic: shared engines reduced and module-scoped (139 of 240)
+PASS regression: generic: all 240 workflows execute with finite business result
+PASS regression: BUG-05: npm start points at compiled entry server/dist/server/src/index.js
+PASS regression: BUG-05: tsconfig outDir/rootDir produce that path
+QA harness: 822/822 checks passed, 0 failed.
+  registry: 303 checks
+  money: 8 checks
+  auth-rbac: 10 checks
+  module-crud: 234 checks
+  workflows-240: 240 checks
+  workflow-exactness: 6 checks
+  office-exports: 5 checks
+  data-integrity: 3 checks
+  http-e2e: 11 checks
+  persistence-backup: 2 checks
+ALL TESTS PASSED: 822/822 QA checks + 103/103 regression checks + native-sync checks.
+
+=== npm run typecheck ===
+
+> pump-power-independent@1.0.0 typecheck
+> tsc --noEmit -p tsconfig.json
+
+
+=== npm run build ===
+
+> pump-power-independent@1.0.0 build
+> npm run build:client && npm run build:server
+
+
+> pump-power-independent@1.0.0 build:client
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 1650 modules transformed.
+rendering chunks...
+computing gzip size...
+client/dist/index.html                    0.73 kB │ gzip:   0.42 kB
+client/dist/assets/index-CBjxhPGs.css    41.45 kB │ gzip:   8.67 kB
+client/dist/assets/dist-js-JaQRjOFS.js    0.50 kB │ gzip:   0.28 kB
+client/dist/assets/dist-js-DXHyhKJO.js    1.25 kB │ gzip:   0.48 kB
+client/dist/assets/core-QXk4nQ5k.js       2.26 kB │ gzip:   0.96 kB
+client/dist/assets/dist-js-DMGcAT_m.js    2.30 kB │ gzip:   0.85 kB
+client/dist/assets/dist-js-CHZgT8cE.js    3.42 kB │ gzip:   1.13 kB
+client/dist/assets/dist-js-B467edp6.js    7.61 kB │ gzip:   2.03 kB
+client/dist/assets/index-VvEJPuwI.js    757.22 kB │ gzip: 224.12 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 4.51s
+
+> pump-power-independent@1.0.0 build:server
+> tsc -p tsconfig.server.json
+
+
+=== npm start + health ===
+Secure .env generated locally with random SETUP_TOKEN/BLOB_SECRET (values never logged or packaged).
+
+> pump-power-independent@1.0.0 start
+> node server/dist/server/src/index.js
+
+Pump Power backend listening on http://127.0.0.1:8787
+Database: /tmp/pp-data-4V6Ecd/pump-power.db
+Health:   http://localhost:8787/api/health
+Integrations: Orpak / Razorpay / Tally / ATG = NOT CONNECTED (vendor access required).
+{"ok":true,"app":"Pump Power","version":"1.0.0-independent","station":"ANANT FUEL CENTRE","stationId":"232702","dispenser":"GVR SIDSMU2T11C2M00 (2 nozzles)","orpak":"7.56.6.3.1001292 (DB 1347, Phase 7 Retail)","atg":"available","integrations":{"orpak":"NOT CONNECTED","razorpay":"NOT CONNECTED","tally":"NOT CONNECTED","atg":"NOT CONNECTED"},"modules":60,"tools":240}frontend HTTP 200
+server stopped after health verification
+
+=== Native local attempt (Linux host) ===
+cargo: MISSING  rustc: MISSING  java: MISSING  xcodebuild: MISSING
+--- cd native && npm install ---
+
+added 9 packages in 9s
+
+2 packages are looking for funding
+  run `npm fund` for details
+--- node scripts/prepare-frontend.mjs ---
+Native frontend prepared in /home/hatch/workspace/ts-spaces/pump-power/native/dist
+--- npx tauri build --bundles msi,nsis (local Linux attempt) ---
+error: invalid value 'msi' for '--bundles [<BUNDLES>...]'
+  [possible values: deb, rpm, pacman, appimage]
+
+For more information, try '--help'.
+--- npx tauri android build --apk --aab (local attempt) ---
+failed to run 'cargo metadata' command to get workspace directory: failed to run command cargo metadata --no-deps --format-version 1: No such file or directory (os error 2)
+       Error failed to run 'cargo metadata' command to get workspace directory: failed to run command cargo metadata --no-deps --format-version 1: No such file or directory (os error 2)
+--- npx tauri info ---
+
+[✘] Environment
+    - OS: Ubuntu 24.4.0 x86_64 (X64) (Unknown DE on Unknown Session)
+    ✘ webkit2gtk-4.1: not installed
+      Visit https://v2.tauri.app/start/prerequisites/ to learn more about tauri prerequisites
+    ✘ rsvg2: not installed
+      Visit https://v2.tauri.app/start/prerequisites/ to learn more about tauri prerequisites
+    ✘ rustc: not installed!
+      Maybe you don't have rust installed! Visit https://rustup.rs/
+    ✘ Cargo: not installed!
+      Maybe you don't have rust installed! Visit https://rustup.rs/
+    ⚠ rustup: not installed!
+      If you have rust installed some other way, we recommend uninstalling it
+      then use rustup instead. Visit https://rustup.rs/
+    ⚠ Rust toolchain: couldn't be detected!
+      Maybe you don't have rustup installed? if so, Visit https://rustup.rs/
+    - node: 24.22.1
+    - npm: 10.9.4
+    - bun: 1.4.4
+
+[-] Packages
+    - tauri 🦀: 2
+    - tauri-build 🦀: No version detected
+    - wry 🦀: No version detected
+    - tao 🦀: No version detected
+    - @tauri-apps/api  ⱼₛ: 2.13.0
+    - @tauri-apps/cli  ⱼₛ: 2.13.1
+
+[-] Plugins
+    - tauri-plugin-store 🦀: 2
+    - @tauri-apps/plugin-store  ⱼₛ: 2.5.1
+    - tauri-plugin-notification 🦀: 2
+    - @tauri-apps/plugin-notification  ⱼₛ: 2.8.1
+    - tauri-plugin-opener 🦀: 2
+    - @tauri-apps/plugin-opener  ⱼₛ: 2.7.3
+    - tauri-plugin-process 🦀: 2
+    - @tauri-apps/plugin-process  ⱼₛ: not installed!
+    - tauri-plugin-fs 🦀: 2
+    - @tauri-apps/plugin-fs  ⱼₛ: 2.8.0
+    - tauri-plugin-sql 🦀: 2
+    - @tauri-apps/plugin-sql  ⱼₛ: 2.7.0
+    - tauri-plugin-dialog 🦀: 2
+    - @tauri-apps/plugin-dialog  ⱼₛ: 2.9.0
+
+[-] App
+    - build-type: bundle
+    - CSP: default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https: ipc: http://ipc.localhost
+    - frontendDist: ../dist
+
+=== Native pipeline attempt (GitHub Actions) ===
+Local host is Linux with no Rust/Cargo, JDK, Android SDK or Xcode, and Tauri
+cannot bundle msi/nsis/dmg on Linux (see errors above), so compilation was
+routed to the existing .github/workflows/build-native.yml pipeline.
+Workflow hardened before dispatch: npm ci (lockfiles), removed empty-secret
+signing env (breaks Tauri signing), Android ephemeral CI-key signing so the
+APK is installable without a keystore secret, WiX language en-IN -> en-US,
+rust-cache, if-no-files-found: error on artifact upload, iOS job fails with
+a precise Apple Developer account message when APPLE_TEAM_ID is unset.
+Private repository created and source pushed:
+  https://github.com/rahulcodes1818/pump-power (PRIVATE, branch main)
+  69 files, 1.5 MB; no .env, database, keystore or secret included
+  (secret scan clean; .gitignore excludes node_modules/dist/target/gen/
+  data/.env/*.db/*.jks/keystore.properties).
+BLOCKER (exact GitHub error on pushing the workflow file):
+  ! [remote rejected] HEAD -> main (refusing to allow an OAuth App to create
+    or update workflow `.github/workflows/build-native.yml` without
+    `workflow` scope)
+The connected GitHub token scopes are: gist, read:org, repo (no workflow).
+SSH is unavailable in this environment (connection reset), so the pipeline
+cannot be started from here until the workflow scope is approved once.
+MINIMUM ACTION (one of):
+  1. Approve the workflow scope: run `gh auth refresh -h github.com -s workflow`
+     and enter the shown code at https://github.com/login/device — then the
+     workflow file can be pushed and the pipeline dispatched immediately; or
+  2. In the GitHub web UI for rahulcodes1818/pump-power, Add file >
+     .github/workflows/build-native.yml, paste the file from the source ZIP,
+     commit, then Actions > "Build Pump Power native apps" > Run workflow.
+After that single step the pipeline builds on windows-latest (MSI + NSIS EXE),
+macos-latest (universal APP + DMG, ad-hoc signed), ubuntu-latest (APK + AAB,
+ephemeral CI key unless ANDROID_* secrets are set). iOS IPA additionally
+requires an Apple Developer account (APPLE_TEAM_ID + certificate +
+provisioning profile); without it no IPA exists and none is claimed.
+
+=== Package verdict (no claim without an existing file) ===
+Windows EXE (NSIS): NOT COMPILED YET - pipeline ready, blocked on workflow-scope approval above.
+Windows MSI:        NOT COMPILED YET - same blocker.
+Android APK:        NOT COMPILED YET - same blocker (CI-key signing configured).
+Android AAB:        NOT COMPILED YET - same blocker (Play release needs permanent keystore secret).
+macOS DMG/APP:      NOT COMPILED YET - same blocker (ad-hoc signed; notarization needs Apple secrets).
+iOS IPA:            BLOCKED - Apple Developer account required in addition.
+Independent app:    EXECUTED AND VERIFIED here: npm ci OK, npm test
+                    822/822 QA + 103/103 regression + native-sync OK,
+                    typecheck OK, build OK, npm start OK,
+                    GET /api/health {"ok":true,...} and frontend HTTP 200.
+Integrations:       Orpak / Razorpay / Tally / ATG = NOT CONNECTED (unchanged).
