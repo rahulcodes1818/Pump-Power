@@ -10,6 +10,7 @@ import type { Actions } from "../../server/src/actions";
 const FIELDS = actionFields<typeof Actions>();
 import { bytesToBase64 } from "./util";
 import { QA_516_RESULTS } from "./qa516";
+import { NozzleLogo, PumpPowerWordmark } from "./Brand";
 
 type Rec = ApiResponse<typeof api, "getState">["records"][number];
 interface ModLike { id: string; n: number; name: string; group: string; tools: [string, string, string, string]; }
@@ -61,9 +62,9 @@ export function AccountPanel(props: {
     <div className="no-print fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/60 p-3 pt-10" role="dialog" aria-label="Account">
       <div className="w-full max-w-md overflow-hidden rounded-3xl bg-[var(--surface)] shadow-2xl">
         <div className="flex items-center gap-3 px-5 py-4 text-white" style={{ background: "linear-gradient(90deg,var(--navy),var(--navy2))" }}>
-          <IdCard size={26} className="text-orange-400" />
+          <NozzleLogo size={44} />
           <div className="flex-1">
-            <h2 className="font-cond text-2xl font-bold leading-none">Pump Power Account</h2>
+            <h2 className="text-xl font-bold leading-none"><PumpPowerWordmark className="text-[26px]" /> <span className="font-cond">Account</span></h2>
             <p className="text-xs text-blue-200">Owner &amp; employee accounts · no hardcoded credentials · data persists in the app database across restarts</p>
           </div>
           <button aria-label="Close account panel" onClick={props.onClose} className="rounded-lg bg-white/10 p-1.5"><X size={18} /></button>

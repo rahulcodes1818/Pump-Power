@@ -1,6 +1,7 @@
 // Pump Power independent backend — Node.js + Express + SQLite (Drizzle).
 // REST surface:
 //   GET  /api/health
+//   GET  /api/update-manifest          (auto-update check, public)
 //   POST /api/actions/:name            (typed action contract, zod-validated)
 //   POST /api/workflows/:module        { tool, input, sessionToken, adminToken }
 //   POST /api/export/:format           xlsx | docx | pptx | pdf | csv
@@ -85,13 +86,32 @@ export function createApp(opts: AppOptions): { app: express.Express; handle: DbH
 
   app.get("/api/health", (_req, res) => {
     res.json({
-      ok: true, app: "Pump Power", version: "1.0.0-independent",
+      ok: true, app: "Pump Power", version: "1.1.0-independent",
       station: "ANANT FUEL CENTRE", stationId: "232702",
       dispenser: "GVR SIDSMU2T11C2M00 (2 nozzles)",
       orpak: "7.56.6.3.1001292 (DB 1347, Phase 7 Retail)",
       atg: "available",
       integrations: { orpak: "NOT CONNECTED", razorpay: "NOT CONNECTED", tally: "NOT CONNECTED", atg: "NOT CONNECTED" },
       modules: 60, tools: WORKFLOWS.length,
+    });
+  });
+
+  // Auto-update manifest: clients compare `version` with their bundled
+  // APP_VERSION. Set UPDATE_VERSION (+ optional notes/download URLs) in the
+  // server environment when releasing; defaults to this server's version so
+  // web clients reload into the freshly deployed frontend automatically.
+  app.get("/api/update-manifest", (_req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    res.json({
+      version: process.env.UPDATE_VERSION || "1.1.0",
+      notes: process.env.UPDATE_NOTES || "Emerald futuristic nozzle with animated glow, auto-update.",
+      mandatory: process.env.UPDATE_MANDATORY === "true",
+      downloads: {
+        windows: process.env.UPDATE_DOWNLOAD_WINDOWS || "",
+        macos: process.env.UPDATE_DOWNLOAD_MACOS || "",
+        android: process.env.UPDATE_DOWNLOAD_ANDROID || "",
+        ios: process.env.UPDATE_DOWNLOAD_IOS || "",
+      },
     });
   });
 

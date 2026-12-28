@@ -186,3 +186,44 @@ input, select, textarea { color: var(--text); }
     background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none;
   }
 }
+
+/* ---- Emerald futuristic nozzle (client reference photo, 2026-12-28) ----
+   Animated emerald glow + shine sweep around the nozzle photo. Motion is
+   presentation only: fueling/idle state still comes from recorded/verified
+   events, never from the animation. */
+@keyframes pp-emerald-glow {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(52, 211, 153, .55), 0 0 18px 2px rgba(16, 185, 129, .38), 0 14px 30px rgba(4, 47, 36, .35); }
+  50% { box-shadow: 0 0 0 1px rgba(110, 231, 183, .9), 0 0 34px 7px rgba(16, 185, 129, .62), 0 14px 30px rgba(4, 47, 36, .35); }
+}
+@keyframes pp-emerald-glow-soft {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(52, 211, 153, .35), 0 0 10px 1px rgba(16, 185, 129, .22), 0 10px 24px rgba(4, 47, 36, .28); }
+  50% { box-shadow: 0 0 0 1px rgba(52, 211, 153, .6), 0 0 20px 4px rgba(16, 185, 129, .4), 0 10px 24px rgba(4, 47, 36, .28); }
+}
+.pp-nozzle-photo { animation: pp-emerald-glow-soft 3.2s ease-in-out infinite; }
+.pp-nozzle-photo-fueling { animation: pp-emerald-glow 1.25s ease-in-out infinite; }
+.pp-nozzle-photo img { transition: transform 1.4s cubic-bezier(.22,.8,.32,1), filter .6s ease; }
+.pp-nozzle-photo-fueling img { transform: scale(1.06); filter: saturate(1.18) brightness(1.06); }
+.pp-nozzle-shine {
+  position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+  background: linear-gradient(115deg, transparent 32%, rgba(167, 243, 208, .20) 46%, rgba(255,255,255,.34) 50%, rgba(167, 243, 208, .20) 54%, transparent 68%);
+  background-size: 240% 100%; background-position: 130% 0;
+  animation: pp-shine-sweep 4.6s ease-in-out infinite;
+}
+.pp-nozzle-photo-fueling .pp-nozzle-shine { animation-duration: 1.9s; }
+@keyframes pp-shine-sweep {
+  0%, 55% { background-position: 130% 0; }
+  85%, 100% { background-position: -130% 0; }
+}
+@keyframes pp-logo-glow {
+  0%, 100% { filter: drop-shadow(0 0 3px rgba(52, 211, 153, .45)); }
+  50% { filter: drop-shadow(0 0 9px rgba(52, 211, 153, .85)); }
+}
+.pp-logo { animation: pp-logo-glow 3.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .pp-nozzle-photo, .pp-nozzle-photo-fueling, .pp-nozzle-shine, .pp-logo { animation: none !important; }
+  .pp-nozzle-photo img { transition: none !important; transform: none !important; }
+}
+@media print {
+  .pp-nozzle-shine { display: none; }
+  .pp-nozzle-photo, .pp-nozzle-photo-fueling, .pp-logo { animation: none; box-shadow: none; filter: none; }
+}

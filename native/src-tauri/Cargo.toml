@@ -1,6 +1,6 @@
 [package]
 name = "pump-power"
-version = "1.0.0"
+version = "1.1.0"
 description = "Pump Power — petrol pump management (native desktop & mobile)"
 edition = "2021"
 
@@ -26,3 +26,7 @@ tauri-plugin-notification = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-store = "2"
 tauri-plugin-process = "2"
+# Auto-update: signed GitHub Release (latest.json) download+install+restart.
+# Desktop only — the updater plugin does not support Android/iOS targets.
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-updater = "2"

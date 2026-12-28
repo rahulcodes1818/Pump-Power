@@ -30,3 +30,4 @@ declare module "@tauri-apps/plugin-fs" {
   export function writeTextFile(path: string, contents: string): Promise<void>;
   export function readTextFile(path: string): Promise<string>;
 }
+declare module "*.jpg" { const url: string; export default url; }

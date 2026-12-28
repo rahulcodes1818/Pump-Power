@@ -19,6 +19,8 @@ import { LiveForecourt } from "./LiveForecourt";
 import { Onboarding, AccountPanel, DeliveryPanel } from "./Delivery";
 import { TallyPanel } from "./Tally";
 import { InstallPanel } from "./Install";
+import { UpdateBanner } from "./UpdateCheck";
+import { NozzleLogo, PumpPowerBrand, PumpPowerWordmark } from "./Brand";
 import { WorkflowPanel, serverExport } from "./WorkflowPanel";
 const FIELDS = actionFields<typeof Actions>();
 
@@ -504,11 +506,8 @@ export function App() {
       <header className={`no-print sticky top-0 z-30 pt-safe${isDashboard ? " pp-glass-header" : ""}`} style={isDashboard ? undefined : { background: "linear-gradient(90deg,var(--navy),var(--navy2))" }}>
         <div className="flex items-center gap-1.5 px-2 py-2.5 text-white sm:gap-2 sm:px-3">
           <button aria-label="Open modules menu" onClick={() => setSidebar(true)} className="rounded-lg bg-white/10 p-2 lg:hidden"><Menu size={20} /></button>
+          <PumpPowerBrand onHome={() => goInner("dashboard")} subtitle={`${pumpName} · 60 modules · 240 tools`} />
           {settings["logoDataUrl"] && <img src={settings["logoDataUrl"]} alt="Pump logo" className="h-9 w-9 shrink-0 rounded-lg bg-white object-contain p-0.5" />}
-          <div className="min-w-0">
-            <p className="font-cond whitespace-nowrap text-base font-bold leading-none tracking-wide min-[400px]:text-lg sm:text-xl">PUMP <span className="text-orange-400">POWER</span></p>
-            <p className="hidden truncate text-[11px] text-blue-200 sm:block">{pumpName} · 60 modules · 240 tools</p>
-          </div>
           <button aria-label="Universal search Ctrl K" onClick={() => setPalette(true)} className="ml-auto flex items-center gap-2 rounded-full bg-white/10 px-3 py-2 text-sm text-blue-100">
             <Search size={16} /><span className="hidden sm:inline">Search 240 tools…</span><kbd className="hidden rounded bg-white/15 px-1.5 text-[11px] sm:inline">Ctrl+K</kbd>
           </button>
@@ -542,9 +541,9 @@ export function App() {
       <div className="mx-auto flex max-w-[1500px]">
         {/* sidebar */}
         <aside className={`no-print fixed inset-y-0 left-0 z-40 w-72 overflow-y-auto pb-safe transition-transform lg:sticky lg:top-[104px] lg:z-10 lg:h-[calc(100vh-104px)] lg:translate-x-0 ${sidebar ? "translate-x-0" : "-translate-x-full"}${isDashboard ? " pp-liquid-glass" : ""}`} style={isDashboard ? undefined : { background: "var(--navy)" }}>
-          <div className="flex items-center justify-between px-4 py-3 text-white lg:hidden">
-            <span className="font-cond text-lg font-bold">All 60 Modules</span>
-            <button aria-label="Close menu" onClick={() => setSidebar(false)} className="rounded-lg bg-white/10 p-1.5"><X size={18} /></button>
+          <div className="flex items-center justify-between px-3 pb-1 pt-3 text-white">
+            <PumpPowerBrand onHome={() => goInner("dashboard")} subtitle="All 60 modules · 240 tools" logoSize={34} wordmarkClassName="text-[19px]" />
+            <button aria-label="Close menu" onClick={() => setSidebar(false)} className="rounded-lg bg-white/10 p-1.5 lg:hidden"><X size={18} /></button>
           </div>
           <nav aria-label="Modules" className="px-2 pb-6">
             <button onClick={() => goInner("live")} aria-current={activeId === "live" ? "page" : undefined}
@@ -603,6 +602,7 @@ export function App() {
         {sidebar && <button aria-label="Close menu overlay" className="fixed inset-0 z-30 bg-black/50 lg:hidden" onClick={() => setSidebar(false)} />}
 
         <main className="min-w-0 flex-1 px-3 pb-24 pt-3 sm:px-5">
+          <UpdateBanner />
           {notice && <div role="status" className="no-print mb-3 rounded-xl bg-[var(--navy)] px-4 py-2.5 text-sm font-semibold text-white">{notice}</div>}
           {(() => {
             const schedule = settings["backupSchedule"] ?? "off";
@@ -630,9 +630,10 @@ export function App() {
             </div>
           )}
           {state.data?.authRequired && !["delivery", "install"].includes(activeId) && (
-            <div className="mx-auto max-w-md rounded-3xl bg-[var(--surface)] p-8 text-center shadow-sm">
-              <IdCard size={44} className="mx-auto text-orange-500" />
-              <h1 className="font-cond mt-2 text-3xl font-bold">Login required</h1>
+            <div className="mx-auto max-w-md rounded-3xl bg-[var(--surface)] px-5 py-5 text-center shadow-sm sm:p-8">
+              <NozzleLogo size={50} className="mx-auto" />
+              <p className="mt-1"><PumpPowerWordmark className="text-[27px]" /></p>
+              <h1 className="font-cond mt-1 text-2xl font-bold">Login required</h1>
               <p className="mt-2 text-sm text-[var(--dim)]">This pump is protected by owner/employee accounts. Business records are not loaded until you log in with your account (role permissions apply) or the separate Admin login. Developer staging login (QA, Licensing &amp; Delivery) loads demo/simulator data only.</p>
               {!state.data.hasAccounts && (
                 <p className="mx-auto mt-3 max-w-md rounded-xl bg-blue-50 px-3 py-2.5 text-sm font-semibold text-blue-900">
@@ -831,8 +832,8 @@ function Dashboard(props: { dash: Dash; period: number; setPeriod: (n: number) =
       <LiveForecourt records={props.records} settings={props.settings} demo={props.demo} pumpName={props.pumpName}
         online={props.online} go={go} onRefresh={props.onRefresh} refreshing={props.refreshing} />
     <div className="pp-dash-card mx-auto max-w-xl rounded-3xl bg-[var(--surface)] p-8 text-center shadow-sm">
-      <Fuel size={44} className="mx-auto text-orange-500" />
-      <h1 className="font-cond mt-3 text-3xl font-bold">Welcome to Pump Power</h1>
+      <NozzleLogo size={64} className="mx-auto" />
+      <h1 className="mt-2 text-2xl font-bold">Welcome to <PumpPowerWordmark className="text-[32px]" /></h1>
       <p className="mt-2 text-[var(--dim)]">No data yet. Load the clearly-labelled Sample Petrol Pump demo to see all 60 modules working, or start entering your real pump data from Meter Reading.</p>
       <div className="mt-5 flex flex-wrap justify-center gap-2">
         <button onClick={props.onSeed} className="rounded-full bg-orange-500 px-5 py-2.5 font-bold text-white">Load demo data</button>

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { Download, Smartphone, Monitor, Apple, Info, CircleCheck, Fuel } from "lucide-react";
+import { Download, Smartphone, Monitor, Apple, Info, CircleCheck } from "lucide-react";
+import { NozzleLogo, PumpPowerWordmark } from "./Brand";
+import { AutoUpdateSettings } from "./UpdateCheck";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -116,7 +118,7 @@ export function InstallPanel(props: { lang: string; pumpName: string; flash: (m:
         <span className="rounded-2xl bg-[var(--navy)] p-3 text-white"><Download size={24} /></span>
         <div className="min-w-[220px] flex-1">
           <h1 className="font-cond text-[26px] font-bold leading-tight sm:text-3xl">
-            {hi ? "Pump Power Install Karo" : "Install Pump Power"}
+            {hi ? <><PumpPowerWordmark className="text-[30px] sm:text-[34px]" /> Install Karo</> : <>Install <PumpPowerWordmark className="text-[30px] sm:text-[34px]" /></>}
           </h1>
           <p className="text-sm text-[var(--dim)]">
             {hi ? "Phone/computer ki home screen par app icon — Play Store / App Store ki zaroorat nahi"
@@ -126,10 +128,8 @@ export function InstallPanel(props: { lang: string; pumpName: string; flash: (m:
       </div>
 
       <section className="mt-3 rounded-2xl bg-[var(--surface)] p-5 text-center shadow-sm">
-        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-[22px] text-white shadow" style={{ background: "linear-gradient(135deg,var(--navy),var(--navy2))" }}>
-          <Fuel size={40} className="text-orange-400" />
-        </div>
-        <p className="font-cond mt-2 text-2xl font-bold">PUMP <span className="text-orange-500">POWER</span></p>
+        <NozzleLogo size={84} className="mx-auto" />
+        <p className="mt-1"><PumpPowerWordmark className="text-[34px]" /></p>
         <p className="text-sm text-[var(--dim)]">{props.pumpName}</p>
         {installed ? (
           <p className="mt-4 flex items-center justify-center gap-2 font-bold text-green-700">
@@ -175,18 +175,23 @@ export function InstallPanel(props: { lang: string; pumpName: string; flash: (m:
         </p>
       </section>
 
+      <section aria-label="Auto-update" className="mt-3 rounded-2xl bg-[var(--surface)] p-4 shadow-sm">
+        <h2 className="font-bold">{hi ? "Auto-update — naya version khud install hoga" : "Auto-update — new versions install themselves"}</h2>
+        <div className="mt-2"><AutoUpdateSettings /></div>
+      </section>
+
       <section aria-label="Native desktop and mobile apps status" className="mt-3 rounded-2xl bg-[var(--surface)] p-4 shadow-sm">
         <h2 className="font-bold">{hi ? "Native Desktop & Mobile Apps — sahi status" : "Native Desktop & Mobile Apps — honest status"}</h2>
         <p className="mt-1 text-sm text-[var(--dim)]">
           {hi
-            ? "Native branch (Tauri 2) taiyaar hai: wahi 60 module, local SQLite offline database, native file/print/notification, offline queue + sync. Lekin abhi koi native package bana ya device par test nahi hua hai — har platform ko apne OS par compile + signing chahiye. Upar wala shortcut aaj hi kaam karta hai."
-            : "The native branch (Tauri 2) is ready: same 60 modules, local SQLite offline database, native file/print/notifications, offline queue + sync. But no native package has been compiled or device-tested yet — each platform needs compilation on its own OS plus signing. The shortcut above works today."}
+            ? "Native branch (Tauri 2): wahi 60 module, local SQLite offline database, native file/print/notification, offline queue + sync. Windows, macOS aur Android package GitHub Actions me ban chuke hain; iOS ke liye Apple Developer signing abhi baki hai. Naya version aane par auto-update khud check karke install karega (Android/iOS par system confirm mangega)."
+            : "Native branch (Tauri 2): same 60 modules, local SQLite offline database, native file/print/notifications, offline queue + sync. Windows, macOS and Android packages now compile in GitHub Actions; iOS still needs Apple Developer signing. When a new version is released, auto-update checks and installs it (Android/iOS ask you to confirm)."}
         </p>
         <ul className="mt-3 space-y-2 text-sm">
           {[
-            ["Windows — MSI / EXE installer", hi ? "Source + build pipeline taiyaar · compilation baki" : "Source + build pipeline ready · awaiting compilation"],
-            ["macOS — APP / DMG", hi ? "Source + build pipeline taiyaar · compilation + Apple signing baki" : "Source + build pipeline ready · awaiting compilation + Apple signing"],
-            ["Android — APK / AAB", hi ? "Source + build pipeline taiyaar · compilation baki (Play Store ke liye release keystore)" : "Source + build pipeline ready · awaiting compilation (release keystore for Play Store)"],
+            ["Windows — MSI / EXE installer", hi ? "GitHub Actions me ban gaya · auto-update ready" : "Built in GitHub Actions · auto-update ready"],
+            ["macOS — APP / DMG", hi ? "GitHub Actions me ban gaya · auto-update ready" : "Built in GitHub Actions · auto-update ready"],
+            ["Android — APK / AAB", hi ? "GitHub Actions me ban gaya · install par Android confirm mangega" : "Built in GitHub Actions · Android asks to confirm installs"],
             ["iOS — App / IPA", hi ? "Source + build pipeline taiyaar · Apple Developer account + certificate ke bina IPA nahi banega" : "Source + build pipeline ready · IPA blocked on Apple Developer account + certificate"],
           ].map(([pkg, status]) => (
             <li key={pkg} className="flex flex-wrap items-baseline justify-between gap-2 rounded-xl bg-[var(--surface2)] px-3 py-2">

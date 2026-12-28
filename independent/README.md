@@ -98,6 +98,16 @@ Environment variables are documented in `.env.example`
 
 ---
 
+## Auto-update (v1.1.0)
+
+Clients check `GET /api/update-manifest` on launch and every 6 hours. At
+release time set `UPDATE_VERSION` (and optionally `UPDATE_NOTES`,
+`UPDATE_DOWNLOAD_WINDOWS/MACOS/ANDROID/IOS`) in the server environment:
+web clients reload into the new version automatically, Windows/macOS native
+apps download+install+restart from the signed GitHub Release once the
+updater signing key is activated (see ../NATIVE-APPS.md), Android opens the
+APK link for user-confirmed install, iOS uses TestFlight/App Store.
+
 ## API
 
 | Endpoint | Purpose |

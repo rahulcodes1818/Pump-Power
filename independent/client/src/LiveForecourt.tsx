@@ -4,6 +4,8 @@ import {
   RefreshCw, TriangleAlert, Wifi, WifiOff,
 } from "lucide-react";
 import type { ApiResponse } from "./api";
+import nozzleEmerald from "./assets/nozzle-emerald.jpg";
+import dispenserEmerald from "./assets/dispenser-emerald.jpg";
 import type { api } from "./api";
 
 type Rec = ApiResponse<typeof api, "getState">["records"][number];
@@ -193,51 +195,36 @@ function TankVisual({ pct, product, low, label }: { pct: number | null; product:
   );
 }
 
-/* ---------- Nozzle illustration; stream animates only on a fresh fueling event ---------- */
+/* ---------- Emerald futuristic nozzle (client reference photo) ----------
+   Animated emerald glow + shine sweep (theme.css). The photo is design
+   reference only; fueling/idle still comes from verified events/records. */
 function NozzleVisual({ product, fueling, idle }: { product: string; fueling: boolean; idle: boolean }) {
   const pal = productPalette(product);
-  const body = fueling || idle ? pal.main : "#64748b";
-  const deep = fueling || idle ? pal.deep : "#334155";
+  const stateLabel = fueling ? "FUELING" : idle ? "IDLE" : "NO LIVE EVENT";
   return (
-    <svg viewBox="0 0 200 168" className="mx-auto w-full max-w-[190px]" role="img"
-      aria-label={fueling ? "Nozzle actively fueling" : idle ? "Nozzle idle" : "Nozzle, live status unknown"}>
-      <defs>
-        <linearGradient id={`nz-${productCode(product)}`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor={fueling || idle ? pal.light : "#94a3b8"} />
-          <stop offset="100%" stopColor={body} />
-        </linearGradient>
-      </defs>
-      {fueling && <circle cx="100" cy="82" r="66" fill={pal.main} opacity="0.10" className="pp-glow" />}
-      {/* hose */}
-      <path d="M28 8 C 20 62, 52 84, 84 88" fill="none" stroke="#1e293b" strokeWidth="9" strokeLinecap="round" />
-      <path d="M28 8 C 20 62, 52 84, 84 88" fill="none" stroke={fueling ? pal.light : "#475569"} strokeWidth="3.4"
-        strokeLinecap="round" className={fueling ? "pp-flow" : ""} strokeDasharray={fueling ? undefined : "2 7"} />
-      <g className={fueling ? "pp-nozzle-live" : ""}>
-        {/* grip */}
-        <path d="M84 82 L104 78 L118 128 Q120 140 108 141 L96 141 Q87 141 85 132 Z" fill={deep} />
-        <path d="M92 96 L106 93 L112 124 L98 126 Z" fill="#0f172a" opacity="0.35" />
-        {/* body */}
-        <path d="M72 66 Q74 52 92 50 L126 46 Q140 45 146 56 L152 68 Q154 76 144 78 L92 84 Q72 84 72 66 Z" fill={`url(#nz-${productCode(product)})`} />
-        {/* trigger guard */}
-        <path d="M104 84 Q122 88 120 104 Q112 110 104 100" fill="none" stroke="#1e293b" strokeWidth="5" strokeLinecap="round" />
-        {/* spout */}
-        <path d="M142 52 L182 24 Q190 19 193 27 L194 34 Q194 40 187 43 L152 66 Z" fill="#334155" />
-        <path d="M150 58 L186 33" stroke="#94a3b8" strokeWidth="4" strokeLinecap="round" />
-        <circle cx="96" cy="64" r="7" fill="#ffffff" opacity="0.9" />
-        <circle cx="96" cy="64" r="3.4" fill={deep} />
-      </g>
-      {fueling ? (
-        <g stroke={pal.main} strokeWidth="3.4" strokeLinecap="round" className="pp-stream">
-          <line x1="190" y1="46" x2="190" y2="118" />
-          <line x1="181" y1="52" x2="181" y2="112" opacity="0.55" />
-        </g>
-      ) : (
-        <g fill={idle ? pal.main : "#94a3b8"} opacity={idle ? 0.85 : 0.5}>
-          <path d="M190 56 q6 9 0 14 q-6 -5 0 -14" />
-        </g>
-      )}
-      <ellipse cx="104" cy="156" rx="62" ry="6" fill="#0a1f44" opacity="0.13" />
-    </svg>
+    <figure
+      className={`pp-nozzle-photo relative mx-auto mt-3 w-full max-w-[340px] overflow-hidden rounded-3xl bg-[#04241c] ${fueling ? "pp-nozzle-photo-fueling" : ""}`}
+      role="img"
+      aria-label={fueling ? "Emerald fuel nozzle actively fueling" : idle ? "Emerald fuel nozzle idle" : "Emerald fuel nozzle, live status unknown"}>
+      <img
+        src={nozzleEmerald}
+        alt=""
+        loading="lazy"
+        className="aspect-[4/3] w-full object-cover"
+        style={fueling || idle ? undefined : { filter: "saturate(.55) brightness(.82)" }}
+      />
+      <span className="pp-nozzle-shine" aria-hidden />
+      <span className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/70 to-transparent" aria-hidden />
+      <figcaption className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 px-3 pb-2.5">
+        <span className="flex items-center gap-1.5 text-[11px] font-extrabold tracking-widest text-emerald-200">
+          <span className={`h-2 w-2 rounded-full ${fueling ? "pp-live-dot bg-emerald-300" : idle ? "bg-emerald-400" : "bg-slate-400"}`} aria-hidden />
+          {stateLabel}
+        </span>
+        <span className="rounded-full px-2.5 py-0.5 text-[11px] font-extrabold text-white" style={{ background: pal.main }}>
+          {productCode(product)}
+        </span>
+      </figcaption>
+    </figure>
   );
 }
 
@@ -528,7 +515,7 @@ export function LiveForecourt(props: {
   return (
     <section aria-label="Live forecourt monitoring" className="pp-card-in">
       {/* Header */}
-      <div className="overflow-hidden rounded-3xl text-white shadow-sm" style={{ background: "linear-gradient(120deg,var(--navy) 52%,#173a75 82%,#7c2d12)" }}>
+      <div className="overflow-hidden rounded-3xl text-white shadow-sm" style={{ background: "linear-gradient(120deg,var(--navy) 46%,#0b3b2e 82%,#065f46)" }}>
         <div className="flex flex-wrap items-center gap-3 px-4 py-4 sm:px-5">
           <span className="rounded-2xl bg-white/10 p-2.5"><Activity size={24} className="text-orange-400" /></span>
           <div className="min-w-[200px] flex-1">
@@ -540,6 +527,8 @@ export function LiveForecourt(props: {
             </p>
           </div>
           <Pill tone={overallTone} pulse={model.orpakLive}>{overallLabel}</Pill>
+          <img src={dispenserEmerald} alt="Emerald futuristic fuel dispenser — design reference"
+            className="pp-nozzle-photo hidden h-24 w-[52px] shrink-0 rounded-2xl object-cover sm:block" loading="lazy" />
           <button onClick={props.onRefresh} disabled={props.refreshing}
             className="flex items-center gap-1.5 rounded-full bg-white px-3.5 py-2 text-sm font-bold text-slate-900 disabled:opacity-60">
             <RefreshCw size={15} className={props.refreshing ? "animate-spin" : ""} /> Refresh
@@ -718,8 +707,9 @@ export function LiveForecourt(props: {
 
       {model.nozzles.length === 0 ? (
         <div className="mt-3 rounded-3xl bg-[var(--surface)] p-8 text-center shadow-sm">
-          <Fuel size={40} className="mx-auto text-orange-500" />
-          <p className="mt-2 font-bold">No dispensers / nozzles mapped yet</p>
+          <img src={nozzleEmerald} alt="Emerald futuristic fuel nozzle — design reference"
+            className="pp-nozzle-photo mx-auto aspect-[4/3] w-full max-w-[320px] rounded-3xl object-cover" loading="lazy" />
+          <p className="mt-4 font-bold">No dispensers / nozzles mapped yet</p>
           <p className="mx-auto mt-1 max-w-lg text-sm text-[var(--dim)]">
             Client hardware is confirmed: ANANT FUEL CENTRE (IOCL Station ID 232702), GVR SIDSMU2T11C2M00, 2 nozzles, Orpak 7.56.6.3.1001292 (DB 1347, Phase 7 Retail), ATG available, IOCL Vishleshan portal — NOT CONNECTED until vendor authorization/API access granted.
             Record the exact Orpak nozzle IDs, product and tank for both nozzles — cards, day sale and last transaction then populate from recorded events.
