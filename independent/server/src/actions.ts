@@ -1121,11 +1121,11 @@ export const Actions = {
   }),
 
   setupAdmin: defineAction({
-    description: "First-time admin setup by the Space owner only; stores a PBKDF2 password hash and an expiring admin session.",
+    description: "First-time admin setup by the setup-token holder (SETUP_TOKEN header) only; stores a PBKDF2 password hash and an expiring admin session.",
     request: z.object({ adminId: z.string().trim().min(3).max(60), password: z.string().min(8).max(128) }),
     response: z.object({ ok: z.boolean(), token: z.string() }),
     async handler(ctx, args) {
-      if (!ctx.viewer?.isOwner) throw new Error("Only the setup-token holder (SETUP_TOKEN) can do first-time admin setup.");
+      if (!ctx.viewer?.isOwner) throw new Error("Setup token missing or wrong: only the setup-token holder (SETUP_TOKEN) can do first-time admin setup. Paste the exact token in the Server setup token field and try again.");
       const sets = await loadSettings(ctx);
       if (sets.has("adminHash")) throw new Error("Admin is already set up. Log in as admin to change it.");
       const salt = randomHex(16);

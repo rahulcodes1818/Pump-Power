@@ -2188,6 +2188,7 @@ function AdminPanel(props: {
   const [adminId, setAdminId] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [setupToken, setSetupToken] = useState(() => localStorage.getItem("pp-setup-token") ?? "");
   const [newId, setNewId] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [error, setError] = useState("");
@@ -2195,10 +2196,14 @@ function AdminPanel(props: {
   const input = "mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--surface2)] px-3 py-2.5";
 
   const setup = async () => {
+    if (!setupToken.trim()) { setError("Enter the server setup token (SETUP_TOKEN) — only the token holder can create the first admin."); return; }
     if (adminId.trim().length < 3) { setError("Admin ID must be at least 3 characters."); return; }
     if (password.length < 8) { setError("Password must be at least 8 characters."); return; }
     if (password !== confirm) { setError("Password and confirm password do not match."); return; }
     setBusy(true); setError("");
+    // api.ts sends this as the X-PP-Setup-Token header; the server compares
+    // it with its SETUP_TOKEN and only then allows first-time admin setup.
+    localStorage.setItem("pp-setup-token", setupToken.trim());
     try {
       const r = await api.setupAdmin({ adminId: adminId.trim(), password });
       props.onLogin(r.token); props.invalidate();
@@ -2245,8 +2250,11 @@ function AdminPanel(props: {
           {!props.isAdmin && !props.configured && (
             <div>
               <p className="rounded-xl bg-amber-50 px-3 py-2.5 text-sm font-semibold text-amber-800">
-                First-time admin setup (temporary): create the admin ID & password now. When the client gives the final admin ID/password, change it here after login. Password is stored hashed — never shown anywhere.
+                First-time admin setup: paste the server setup token, then create the admin ID & password. Only the setup-token holder can create the first admin. Password is stored hashed — never shown anywhere.
               </p>
+              <label className="mt-3 block text-sm font-semibold">Server setup token
+                <input aria-label="Server setup token" type="password" value={setupToken} onChange={(e) => setSetupToken(e.target.value)} className={input} autoComplete="off" placeholder="SETUP_TOKEN from the server .env file" />
+                <span className="mt-1 block text-xs font-normal text-[var(--dim)]">Stored only in this browser and sent as a header for provisioning. Remove it from the server .env after setup.</span></label>
               <label className="mt-3 block text-sm font-semibold">Admin ID
                 <input {...FIELDS.setupAdmin.adminId} aria-label="New admin ID" value={adminId} onChange={(e) => setAdminId(e.target.value)} className={input} autoComplete="username" /></label>
               <label className="mt-3 block text-sm font-semibold">Admin password
